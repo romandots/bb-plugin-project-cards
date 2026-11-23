@@ -1,0 +1,36 @@
+{
+  "name": "bb-plugin-project-cards",
+  "version": "0.2.16",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.50.1",
+    "bbPluginSdk": ">=0.6.157 <1"
+  },
+  "bb": {
+    "name": "Project Cards",
+    "description": "Project cards and provider limits in the BB thread sidebar.",
+    "branding": {
+      "icon": "ListView"
+    },
+    "server": "./server.ts",
+    "app": "./app.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.157",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/romandots/bb-plugin-project-cards.git"
+  },
+  "homepage": "https://github.com/romandots/bb-plugin-project-cards"
+}
