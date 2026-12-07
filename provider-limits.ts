@@ -35,6 +35,15 @@ export const providerLimitsStyles = `
     line-height: 1.35;
   }
 
+  [data-bb-provider-limits] > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  [data-bb-provider-limits][open] > summary {
+    margin-block-end: 6px;
+  }
+
   [data-bb-provider-limits] .bb-limit-provider + .bb-limit-provider {
     border-block-start: 1px solid var(--sidebar-border);
     margin-block-start: 7px;
@@ -224,7 +233,14 @@ function renderProvider(id: string, { label, windows }: ProviderUsage): HTMLElem
 }
 
 export function mountProviderLimits(pluginId: string, signal: AbortSignal): () => void {
-  const card = document.createElement("section");
+  const card = document.createElement("details");
+  const storageKey = `${pluginId}.providerLimits.collapsed`;
+  card.open = true;
+  try {
+    card.open = localStorage.getItem(storageKey) !== "true";
+  } catch { /* Keep the in-session state when storage is unavailable. */ }
+  const content = document.createElement("div");
+  card.append(element("summary", "", "Лимиты"), content);
   card.dataset.bbProviderLimits = "";
   card.setAttribute("aria-label", "Лимиты провайдеров");
 
@@ -241,15 +257,15 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
     if (!snapshot?.size) {
       const message = loadFailed ? "Данные недоступны"
         : snapshot === null ? "Загрузка…" : "Нет данных о лимитах";
-      card.replaceChildren(element("span", "bb-limit-note", message));
+      content.replaceChildren(element("span", "bb-limit-note", message));
       return;
     }
-    card.replaceChildren(...Array.from(snapshot, ([id, usage]) => renderProvider(id, usage)));
+    content.replaceChildren(...Array.from(snapshot, ([id, usage]) => renderProvider(id, usage)));
   }
 
   function canRefresh(): boolean {
     return !signal.aborted && document.visibilityState === "visible" &&
-      card.isConnected && intersecting && !card.closest("[inert]");
+      card.open && card.isConnected && intersecting && !card.closest("[inert]");
   }
 
   async function refresh(): Promise<void> {
@@ -339,6 +355,14 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
     }
   });
 
+  function onToggle(): void {
+    try {
+      localStorage.setItem(storageKey, String(!card.open));
+    } catch { /* The disclosure still works for this session. */ }
+    syncRefresh();
+  }
+
+  card.addEventListener("toggle", onToggle);
   render();
   syncMount();
   viewportObserver.observe(card);
@@ -351,6 +375,7 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
   document.addEventListener("visibilitychange", syncRefresh);
 
   return () => {
+    card.removeEventListener("toggle", onToggle);
     viewportObserver.disconnect();
     layoutObserver.disconnect();
     document.removeEventListener("visibilitychange", syncRefresh);

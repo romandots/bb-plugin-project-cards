@@ -6,9 +6,9 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM"],
-    "types": [],
+    "types": ["node"],
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["app.ts", "server.ts"]
+  "include": ["app.ts", "server.ts", "host.ts"]
 }
