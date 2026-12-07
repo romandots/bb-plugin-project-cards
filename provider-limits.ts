@@ -20,6 +20,8 @@ type Usage = Map<string, ProviderUsage>;
 export const providerLimitsStyles = `
   [data-bb-provider-limits] {
     box-sizing: border-box;
+    position: relative;
+    cursor: pointer;
     flex: 0 0 auto;
     min-inline-size: 0;
     max-block-size: min(210px, 36dvh);
@@ -36,12 +38,35 @@ export const providerLimitsStyles = `
   }
 
   [data-bb-provider-limits] > summary {
+    display: block;
+    list-style: none;
     cursor: pointer;
-    font-weight: 600;
+  }
+
+  [data-bb-provider-limits] > summary::-webkit-details-marker {
+    display: none;
   }
 
   [data-bb-provider-limits][open] > summary {
-    margin-block-end: 6px;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  [data-bb-provider-limits]:not([open]) > summary::after {
+    content: "";
+    display: block;
+    inline-size: 24px;
+    block-size: 3px;
+    margin: 2px auto;
+    border-radius: 2px;
+    background: var(--muted-foreground);
+  }
+
+  [data-bb-provider-limits]:has(> summary:focus-visible) {
+    outline: 2px solid var(--sidebar-primary, currentColor);
+    outline-offset: -2px;
   }
 
   [data-bb-provider-limits] .bb-limit-provider + .bb-limit-provider {
@@ -240,7 +265,9 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
     card.open = localStorage.getItem(storageKey) !== "true";
   } catch { /* Keep the in-session state when storage is unavailable. */ }
   const content = document.createElement("div");
-  card.append(element("summary", "", "Лимиты"), content);
+  const summary = document.createElement("summary");
+  summary.setAttribute("aria-label", "Лимиты провайдеров");
+  card.append(summary, content);
   card.dataset.bbProviderLimits = "";
   card.setAttribute("aria-label", "Лимиты провайдеров");
 
@@ -362,6 +389,12 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
     syncRefresh();
   }
 
+  function onClick(event: MouseEvent): void {
+    // The summary handles its own pointer and keyboard activation.
+    if (event.target !== summary) card.open = !card.open;
+  }
+
+  card.addEventListener("click", onClick);
   card.addEventListener("toggle", onToggle);
   render();
   syncMount();
@@ -375,6 +408,7 @@ export function mountProviderLimits(pluginId: string, signal: AbortSignal): () =
   document.addEventListener("visibilitychange", syncRefresh);
 
   return () => {
+    card.removeEventListener("click", onClick);
     card.removeEventListener("toggle", onToggle);
     viewportObserver.disconnect();
     layoutObserver.disconnect();

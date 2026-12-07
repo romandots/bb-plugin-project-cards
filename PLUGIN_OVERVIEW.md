@@ -5,7 +5,7 @@ Keep a project's threads together, from the first message through the archive. U
 - Collapse projects and individual branches in the thread tree. Pin frequently used projects to the top and pin threads among their siblings through BB's thread menu.
 - Start a thread in a specific project with **+** or open **Архив** (Archive) to show its archived threads in the same tree.
 - Scan thread counts for projects that need attention and use **Ждут вас** (Waiting for you) and **В работе** (In progress) to jump across projects.
-- Expand **Лимиты** to see usage percentages and reset times, or collapse it to give the thread list more room.
+- Click anywhere on the usage card to see usage percentages and reset times, or collapse it to give the thread list more room.
 
 ## Setup
 
