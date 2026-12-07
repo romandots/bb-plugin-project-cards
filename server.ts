@@ -17,6 +17,7 @@ const inventorySchema = z.object({
     ]),
   })),
 });
+const publishedWindowSchema = windowSchema.extend({ id: z.string().min(1) });
 const readingSchema = z.object({
   accountKey: z.string().nullish(),
   observedAt: z.number().int().nonnegative().nullable(),
@@ -35,7 +36,7 @@ type LimitsResponse = { providers: ProviderLimits[] };
 type AccountReading = {
   key: string;
   observedAt: number;
-  limits: ProviderLimits;
+  limits: Omit<ProviderLimits, "windows"> & { windows: z.infer<typeof publishedWindowSchema>[] };
   hostProviderId?: string;
 };
 
@@ -69,7 +70,7 @@ export default function plugin(bb: BbPluginApi) {
         });
         if (usage.status !== "ok") return [];
         const windows = (usage.windows ?? []).flatMap(window => {
-          const parsed = windowSchema.safeParse(window);
+          const parsed = publishedWindowSchema.safeParse(window);
           return parsed.success ? [parsed.data] : [];
         });
         if (!windows.length) return [];
@@ -126,9 +127,9 @@ export default function plugin(bb: BbPluginApi) {
       const { providerId, label } = readings[0].limits;
       const windows = new Map<string, ProviderLimits["windows"][number]>();
       for (const { limits } of readings.sort((a, b) => b.observedAt - a.observedAt)) {
-        for (const window of limits.windows) {
-          const id = JSON.stringify([window.kind, window.model, window.label]);
-          if (!windows.has(id)) windows.set(id, window);
+        for (const { id, ...window } of limits.windows) {
+          const windowKey = JSON.stringify([id, window.model]);
+          if (!windows.has(windowKey)) windows.set(windowKey, window);
         }
       }
       providers.push({ providerId, label, windows: Array.from(windows.values()) });

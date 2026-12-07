@@ -37,8 +37,8 @@ test("aggregates custom BB sources and model groups without losing healthy readi
           const pooled = pluginId === "pool";
           return outputSchema.parse({ accountKey, observedAt: pooled ? 1 : 2, usage: {
             status: "ok", windows: [
-              { kind: "weekly", model: "custom-model", label: "Week", usedPercent: pooled ? 19 : 24, resetsAt: null },
-              { kind: "weekly", model: "broken", label: "Week", usedPercent: null },
+              { id: "weekly", kind: "weekly", model: "custom-model", label: "Week", usedPercent: pooled ? 19 : 24, resetsAt: null },
+              { id: "broken", kind: "weekly", model: "broken", label: "Week", usedPercent: null },
             ],
           } });
         },
